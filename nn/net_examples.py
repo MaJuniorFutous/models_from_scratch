@@ -7,7 +7,7 @@ class Network:
 
     def __init__(self, layers: list, layer_cls = LinearLayer, labels: bool = False) -> None:
         self.layers = [layer_cls(
-            in_features=layers[i], 
+            in_features=layers[i],
             out_features=layers[i+1],
             label=f'{layer_cls.__name__} {i+1}' if labels else None
             ) for i in range(len(layers) - 1)]

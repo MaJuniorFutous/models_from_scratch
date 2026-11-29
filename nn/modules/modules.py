@@ -1,7 +1,7 @@
 import random
 from .autograd import Node
 
-random.seed(42)
+# random.seed(42)
 
 class Neuron:
 

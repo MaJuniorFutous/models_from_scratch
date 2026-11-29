@@ -1,5 +1,10 @@
+import random
 import numpy as np
-from modules import Neuron, RNNCell
+from modules.modules import Neuron, RNNCell
+from .autograd import Node
+from utils import matmul
+
+# random.seed(42)
 
 class LinearLayer:
 
@@ -13,7 +18,7 @@ class LinearLayer:
         self.label = label
         self.neurons = [
             neuron_cls(
-                n=self.in_features, 
+                n=self.in_features,
                 label=None if not label else label + f' | neuron: {i+1}'
             ) for i in range(self.out_features)]
 
@@ -25,6 +30,42 @@ class LinearLayer:
 
     def parameters(self):
         return [param for neuron in self.neurons for param in neuron.parameters()]
+
+class LinearLayerVectorized:
+
+    def __init__(self, in_features: int, out_features: int):
+        self.in_features = in_features
+        self.out_features = out_features
+        self.weights = [
+            [Node(random.uniform(-1, 1))
+             for _ in range(out_features)]
+            for _ in range(in_features)
+        ]
+        self.biases = [
+            Node(random.uniform(-1, 1))
+            for _ in range(out_features)
+        ]
+
+    def __call__(self, x):
+        # Convert input to a 2D matrix if necessary
+        if not isinstance(x[0], list): x = [x]
+
+        z = matmul(x, self.weights)
+
+        # Add biases
+        return [
+            [
+                z[i][j] + self.biases[j]
+                for j in range(self.out_features)
+            ]
+            for i in range(len(z))
+        ]
+
+    def parameters(self):
+        return (
+            [w for row in self.weights for w in row]
+            + self.biases
+        )
 
 class RNNLinearLayer(LinearLayer):
 
