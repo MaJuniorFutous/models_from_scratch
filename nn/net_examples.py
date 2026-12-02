@@ -1,6 +1,6 @@
 from typing import Any
 import numpy as np
-from modules.layers import LinearLayer
+from modules.layers import LinearLayer, LinearLayerVectorized
 from modules.autograd import Node
 
 class Network:
@@ -28,7 +28,11 @@ class Network:
 
 class NetworkVectorized:
 
-    def __init__(self, layers: list, layer_cls = LinearLayer, labels: bool = False):
+    def __init__(
+            self, 
+            layers: list, 
+            layer_cls = LinearLayerVectorized, 
+            labels: bool = False):
         self.layers = [layer_cls(
             in_features=layers[i], 
             out_features=layers[i+1],

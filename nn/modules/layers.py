@@ -31,35 +31,41 @@ class LinearLayer:
     def parameters(self):
         return [param for neuron in self.neurons for param in neuron.parameters()]
 
-class LinearLayerVectorized:
+class LinearLayerVectorized(LinearLayer):
 
-    def __init__(self, in_features: int, out_features: int):
-        self.in_features = in_features
-        self.out_features = out_features
-        self.weights = [
+    def __init__(
+            self, 
+            in_features: int, 
+            out_features: int,
+            label: str | None = None):
+        super().__init__(
+            in_features,
+            out_features,
+            label=label
+        )
+        self.weights = np.array([
             [Node(random.uniform(-1, 1))
-             for _ in range(out_features)]
+            for _ in range(out_features)]
             for _ in range(in_features)
-        ]
-        self.biases = [
+        ])
+        self.biases = np.array([
             Node(random.uniform(-1, 1))
             for _ in range(out_features)
-        ]
+        ])
 
     def __call__(self, x):
         # Convert input to a 2D matrix if necessary
         if not isinstance(x[0], list): x = [x]
-
         z = matmul(x, self.weights)
 
         # Add biases
-        return [
+        return np.array([
             [
-                z[i][j] + self.biases[j]
-                for j in range(self.out_features)
+                z[sample][neuron] + self.biases[neuron]
+                for neuron in range(self.out_features)
             ]
-            for i in range(len(z))
-        ]
+            for sample in range(len(z))
+        ])
 
     def parameters(self):
         return (
