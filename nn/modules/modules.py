@@ -11,7 +11,7 @@ class Neuron:
             weights: list | None = None,
             bias: float | None = None,
             label: str | None = None) -> None:
-        self.n_inputs = n
+        self.n_inputs = n  # fan in
         self.label = label
         self.weights = weights if weights else [
             Node(
@@ -49,9 +49,16 @@ class RNNCell(Neuron):
                  label: str | None = None
                  ) -> None:
         super().__init__(n, weights, bias, label)
-        self.recurrent_state = Node(data=recurrent_state, label='recurrent state')
-        self.recurrent_weight = Node(data=recurrent_weight) if recurrent_weight is not None \
-            else Node(data=random.uniform(-1, 1), label='recurrent weight')
+        self.recurrent_state = Node(
+            data=recurrent_state, 
+            label=f"{label} | recurrent state" if label else None
+        )
+        self.recurrent_weight = Node(
+            data=recurrent_weight) if recurrent_weight is not None \
+                else Node(data=random.uniform(-1, 1), 
+            label=f"{label} | recurrent weight" if label else None
+        )
+        self.label = label
 
     def __call__(self, X):
         activation = (
@@ -65,4 +72,4 @@ class RNNCell(Neuron):
         return super().parameters() + [self.recurrent_weight]
 
     def reset_state(self):
-        self.recurrent_state = Node(data=0.0)
+        self.recurrent_state.data = 0.0

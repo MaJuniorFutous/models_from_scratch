@@ -1,11 +1,15 @@
 from typing import Any
 import numpy as np
-from modules.layers import LinearLayer, LinearLayerVectorized
+from modules.layers import LinearLayer, LinearLayerVectorized, RNNLinearLayer
 from modules.autograd import Node
 
 class Network:
 
-    def __init__(self, layers: list, layer_cls = LinearLayer, labels: bool = False) -> None:
+    def __init__(
+            self, 
+            layers: list, 
+            layer_cls = LinearLayer, 
+            labels: bool = False) -> None:
         self.layers = [layer_cls(
             in_features=layers[i],
             out_features=layers[i+1],
@@ -15,9 +19,18 @@ class Network:
     def __repr__(self) -> str:
             return f"Net (Layers ({[layer for layer in self.layers]}))"
 
-    def __call__(self, x: list | np.ndarray, no_act: set | None = None):
-        for i, layer in enumerate(self.layers): 
-            x = layer(x, act=False if i in no_act else True)
+    def __call__(self, x: list | np.ndarray, final_activation: bool = True):
+        def apply_activation(activation) -> list:
+            return [node.relu() for node in activation]
+
+        for i, layer in enumerate(self.layers):
+            x = layer(x)
+            # ReLU on hidden layers
+            if i != len(self.layers) - 1:
+                x = apply_activation(activation=x)
+            elif final_activation:
+                x = apply_activation(activation=x)
+                
         return x[0] if len(x) == 1 else x # if only one feature
 
     def parameters(self)-> list[Any | Node]:
@@ -25,6 +38,19 @@ class Network:
 
     def zero_grad(self) -> None:
         for param in self.parameters(): param.grad = 0
+
+class RNNNetwork(Network):
+
+    def __init__(self, layers, labels=False):
+        super().__init__(
+            layers=layers,
+            layer_cls=RNNLinearLayer,
+            labels=labels
+        )
+
+    def reset_recurrent_state(self) -> None:
+        for layer in self.layers:
+            layer.reset_state()
 
 class NetworkVectorized:
 
