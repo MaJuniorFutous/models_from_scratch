@@ -1,4 +1,5 @@
 from typing import LiteralString, Any
+import math
 
 #TODO: Add type checking for all inputs to all methods
 class Node:
@@ -115,7 +116,32 @@ class Node:
         out._backward = backward
         return out
 
-    #TODO: Add tanh, sigmoid
+    def tanh(self):
+        out = Node(
+            (math.exp(self.data)-math.exp(-self.data))/ \
+                (math.exp(self.data)+math.exp(-self.data)),
+            parents=(self,), 
+            ops='tanh'
+        )
+
+        def backward():
+            self.grad += (1-out.data**2) * out.grad
+
+        out._backward = backward
+        return out
+
+    def sigmoid(self):
+        out = Node(
+            1/(1+math.exp(-self.data)),
+            parents=(self,), 
+            ops='sigmoid'
+        )
+
+        def backward():
+            self.grad += (out.data*(1-out.data)) * out.grad
+
+        out._backward = backward
+        return out
 
     #TODO: Continue adding rest of __r* dunder methods
     def __rmul__(self, other) -> "Node": return self * other
