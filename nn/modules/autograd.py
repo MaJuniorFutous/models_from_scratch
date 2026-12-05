@@ -69,6 +69,9 @@ class Node:
         
         return out
 
+    def __neg__(self) -> "Node":
+        return self * -1
+
     def __pow__(self, exponent):
         assert isinstance(exponent, (int, float)), "only supporting int/float powers for now"
         out = Node(self.data**exponent, (self,), f'**{exponent}')
