@@ -46,14 +46,15 @@ class Neuron:
 class RNNCell(Neuron):
 
     def __init__(self, 
-                 n, 
+                 n,
+                 fan_out: int,
                  weights = None, 
                  bias = None,
                  recurrent_state: float = 0.0,
                  recurrent_weight: float | None = None,
                  label: str | None = None
                  ) -> None:
-        super().__init__(n, weights, bias, label)
+        super().__init__(n, fan_out, weights, bias, label)
         self.recurrent_state = Node(
             data=recurrent_state, 
             label=f"{label} | recurrent state" if label else None
