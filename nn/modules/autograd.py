@@ -73,7 +73,6 @@ class Node:
     def __pow__(self, exponent):
         assert isinstance(exponent, (int, float)), "only supporting int/float powers for now"
         out = Node(self.data**exponent, (self,), f'**{exponent}')
-        # dy/dx = x^2
         def backward() -> None:
             self.grad += (exponent * self.data**(exponent-1)) * out.grad
 
@@ -81,7 +80,15 @@ class Node:
 
         return out
 
-    #TODO: Add log operation
+    def log_e(self):
+        out = Node(math.log(self.data, math.e), (self,), 'log_e')
+        def backward() -> None:
+            self.grad += (1 / self.data) * out.grad
+
+        out._backward = backward
+
+        return out
+
 
     # loss functions
     def mse(self, y) -> "Node":
