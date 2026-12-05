@@ -1,4 +1,5 @@
 import random
+import numpy as np
 from .autograd import Node
 
 # random.seed(42)
@@ -73,3 +74,44 @@ class RNNCell(Neuron):
 
     def reset_state(self):
         self.recurrent_state.data = 0.0
+
+class Embedding:
+
+    def __init__(
+        self,
+        vocab_size: int,
+        embedding_dim: int,
+        label: str | None = None
+    ):
+        self.vocab_size = vocab_size
+        self.embedding_dim = embedding_dim
+
+        self.weights = [
+            [
+                Node(
+                    data=random.uniform(-1, 1),
+                    label=(
+                        f"{label} | token: {i} | dim: {j}"
+                        if label else None
+                    )
+                )
+                for j in range(embedding_dim)
+            ]
+            for i in range(vocab_size)
+        ]
+
+    def __call__(self, token_ids):
+        if isinstance(token_ids, Node):
+            token_ids = token_ids.data
+
+        if isinstance(token_ids, (int, np.integer)):
+            return self.weights[token_ids]
+
+        return [self(token_id) for token_id in token_ids]
+
+    def parameters(self) -> list[Node]:
+        return [
+            param
+            for embedding in self.weights
+            for param in embedding
+        ]
