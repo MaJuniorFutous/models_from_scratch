@@ -1,6 +1,5 @@
 from typing import LiteralString, Any
 import math
-import torch
 
 #TODO: Add type checking for all inputs to all methods
 class Node:
@@ -128,8 +127,8 @@ class Node:
 
     def tanh(self):
         out = Node(
-            (torch.exp(self.data)-torch.exp(-self.data))/ \
-                (torch.exp(self.data)+torch.exp(-self.data)),
+            (math.exp(self.data)-math.exp(-self.data))/ \
+                (math.exp(self.data)+math.exp(-self.data)),
             parents=(self,), 
             ops='tanh'
         )
@@ -140,10 +139,9 @@ class Node:
         out._backward = backward
         return out
 
-    #TODO: torch.exp -> torch.exp
     def sigmoid(self):
         out = Node(
-            1/(1+torch.exp(-self.data)),
+            1/(1+math.exp(-self.data)),
             parents=(self,), 
             ops='sigmoid'
         )
