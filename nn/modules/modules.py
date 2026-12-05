@@ -1,4 +1,4 @@
-import random
+import random, math
 import numpy as np
 from .autograd import Node
 
@@ -9,17 +9,21 @@ class Neuron:
     def __init__(
             self, 
             n: int,
+            fan_out: int,
             weights: list | None = None,
             bias: float | None = None,
             label: str | None = None) -> None:
         self.n_inputs = n  # fan in
+        self.fan_out = fan_out
         self.label = label
         self.weights = weights if weights else [
             Node(
-                data=random.uniform(-1, 1),
+                # Xavier init
+                data=random.uniform(-1, 1) * math.sqrt(6/(self.n_inputs+self.fan_out)),
                 label=f"{label} | weight: {i+1}" if label else None
             ) for i in range(n)
         ]
+        #TODO: Impliment static Xavier init for weights
         self.bias = bias if bias is not None else \
             Node(
                 random.uniform(-1, 1), 

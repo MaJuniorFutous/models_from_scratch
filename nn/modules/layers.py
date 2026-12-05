@@ -19,6 +19,7 @@ class LinearLayer:
         self.neurons = [
             neuron_cls(
                 n=self.in_features,
+                fan_out=out_features,
                 label=None if not label else label + f' | neuron: {i+1}'
             ) for i in range(self.out_features)]
 
