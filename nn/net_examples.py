@@ -19,9 +19,19 @@ class Network:
     def __repr__(self) -> str:
             return f"Net (Layers ({[layer for layer in self.layers]}))"
 
-    def __call__(self, x: list | np.ndarray, final_activation: bool = True):
+    def __call__(
+            self, x: list | np.ndarray, 
+            final_activation: bool = True,
+            act_fn: str = 'relu'):
         def apply_activation(activation) -> list:
-            return [node.relu() for node in activation]
+            if act_fn == 'relu':
+                act = [node.relu() for node in activation]
+            elif act_fn == 'tanh':
+                act = [node.tanh() for node in activation]
+            elif act_fn == 'sigmoid':
+                act = [node.sigmoid() for node in activation]
+            
+            return act
 
         for i, layer in enumerate(self.layers):
             x = layer(x)
