@@ -115,3 +115,7 @@ class Embedding:
             for embedding in self.weights
             for param in embedding
         ]
+
+    def zero_grad(self):
+        for param in self.parameters():
+            param.grad = 0
