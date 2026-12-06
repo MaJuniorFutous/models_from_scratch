@@ -3,16 +3,20 @@ import numpy as np
 from modules.layers import LinearLayer, LinearLayerVectorized, RNNLinearLayer
 from modules.autograd import Node
 
+
+#TODO: remove hardocding of init weights of layers
 class Network:
 
     def __init__(
             self, 
             layers: list, 
-            layer_cls = LinearLayer, 
+            layer_cls = LinearLayer,
+            w_init: float | None = None,
             labels: bool = False) -> None:
         self.layers = [layer_cls(
             in_features=layers[i],
             out_features=layers[i+1],
+            w_init=w_init,
             label=f'{layer_cls.__name__} {i+1}' if labels else None
             ) for i in range(len(layers) - 1)]
 
@@ -51,10 +55,15 @@ class Network:
 
 class RNNNetwork(Network):
 
-    def __init__(self, layers, labels=False):
+    def __init__(
+            self, 
+            layers: list, 
+            w_init: float | None = None, 
+            labels: bool = False):
         super().__init__(
             layers=layers,
             layer_cls=RNNLinearLayer,
+            w_init=w_init,
             labels=labels
         )
 

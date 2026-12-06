@@ -12,15 +12,16 @@ class Neuron:
             fan_out: int,
             weights: list | None = None,
             bias: float | None = None,
+            w_init: float | None = None,
             label: str | None = None) -> None:
         self.n_inputs = n  # fan in
         self.fan_out = fan_out
         self.label = label
+        self.w_init = w_init if w_init is not None else 1.0
         self.weights = weights if weights else [
             Node(
-                # Xavier init
-                # data=random.uniform(-1, 1) * math.sqrt(6/(self.n_inputs+self.fan_out)),
-                data=random.uniform(-1, 1),
+                # data=random.uniform(-1, 1) * math.sqrt(6/(self.n_inputs+self.fan_out)), #* Xavier init
+                data=random.uniform(-1, 1) * self.w_init,
                 label=f"{label} | weight: {i+1}" if label else None
             ) for i in range(n)
         ]
@@ -53,9 +54,10 @@ class RNNCell(Neuron):
                  bias = None,
                  recurrent_state: float = 0.0,
                  recurrent_weight: float | None = None,
+                 w_init: float | None = None,
                  label: str | None = None
                  ) -> None:
-        super().__init__(n, fan_out, weights, bias, label)
+        super().__init__(n, fan_out, weights, bias, w_init, label)
         self.recurrent_state = Node(
             data=recurrent_state, 
             label=f"{label} | recurrent state" if label else None

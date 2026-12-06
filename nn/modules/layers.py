@@ -12,6 +12,7 @@ class LinearLayer:
                  in_features: int, 
                  out_features: int, 
                  neuron_cls = Neuron,
+                 w_init: float | None = None,
                  label: str | None = None):
         self.in_features = in_features
         self.out_features = out_features
@@ -20,6 +21,7 @@ class LinearLayer:
             neuron_cls(
                 n=self.in_features,
                 fan_out=out_features,
+                w_init=w_init,
                 label=None if not label else label + f' | neuron: {i+1}'
             ) for i in range(self.out_features)]
 
@@ -39,11 +41,6 @@ class LinearLayerVectorized(LinearLayer):
             in_features: int, 
             out_features: int,
             label: str | None = None):
-        super().__init__(
-            in_features,
-            out_features,
-            label=label
-        )
         self.weights = np.array([
             [Node(random.uniform(-1, 1))
             for _ in range(out_features)]
@@ -78,15 +75,17 @@ class RNNLinearLayer(LinearLayer):
 
     def __init__(
         self,
-        in_features,
-        out_features,
+        in_features: int,
+        out_features: int,
         neuron_cls=RNNCell,
-        label=None
+        w_init: float | None = None,
+        label: str | None = None
     ):
         super().__init__(
             in_features,
             out_features,
             neuron_cls,
+            w_init,
             label
         )
 
