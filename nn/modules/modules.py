@@ -78,7 +78,10 @@ class RNNCell(Neuron):
         return super().parameters() + [self.recurrent_weight]
 
     def reset_state(self):
-        self.recurrent_state.data = 0.0
+        self.recurrent_state = Node(
+            data=0.0,
+            label=f"{self.label} | recurrent state" if self.label else None
+        )
 
 class Embedding:
 

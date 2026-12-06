@@ -1,7 +1,9 @@
+from collections.abc import Sequence
+
+import numpy as np
 from modules.autograd import Node
 
 def matmul(A, B):
-
     rows_A = len(A)
     cols_A = len(A[0])
 
@@ -20,3 +22,18 @@ def matmul(A, B):
         ]
         for i in range(rows_A)
     ]
+
+def softmax(
+        x: Sequence[Node] | np.ndarray, 
+        stable: bool = True) -> list[Node]:
+    if len(x) == 0:
+        raise ValueError("Input cannot be empty")
+    if not all(isinstance(node, Node) for node in x):
+        raise TypeError("All elements must be Node instances")
+    if stable:
+        m = max(node.data for node in x)
+        exps = [(j-m).exp() for j in x]
+    else:
+        exps = [j.exp() for j in x]
+    sums = sum(exps)
+    return [i/sums for i in exps]

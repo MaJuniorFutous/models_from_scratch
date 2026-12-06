@@ -82,6 +82,15 @@ class Node:
 
         return out
 
+    def exp(self):
+        out = Node(math.exp(self.data), parents=(self,), ops='exp')
+        def backward() -> None:
+            self.grad += out.data * out.grad
+
+        out._backward = backward
+        
+        return out
+
     def log_e(self):
         out = Node(math.log(self.data, math.e), (self,), 'log_e')
         def backward() -> None:
@@ -90,7 +99,6 @@ class Node:
         out._backward = backward
 
         return out
-
 
     # loss functions
     def mse(self, y) -> "Node":
