@@ -19,7 +19,8 @@ class Neuron:
         self.weights = weights if weights else [
             Node(
                 # Xavier init
-                data=random.uniform(-1, 1) * math.sqrt(6/(self.n_inputs+self.fan_out)),
+                # data=random.uniform(-1, 1) * math.sqrt(6/(self.n_inputs+self.fan_out)),
+                data=random.uniform(-1, 1),
                 label=f"{label} | weight: {i+1}" if label else None
             ) for i in range(n)
         ]
