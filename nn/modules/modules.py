@@ -18,6 +18,7 @@ class Neuron:
         self.fan_out = fan_out
         self.label = label
         self.w_init = w_init if w_init is not None else 1.0
+        #TODO: Impliment static Xavier init for weights
         self.weights = weights if weights else [
             Node(
                 # data=random.uniform(-1, 1) * math.sqrt(6/(self.n_inputs+self.fan_out)), #* Xavier init
@@ -25,10 +26,9 @@ class Neuron:
                 label=f"{label} | weight: {i+1}" if label else None
             ) for i in range(n)
         ]
-        #TODO: Impliment static Xavier init for weights
         self.bias = bias if bias is not None else \
             Node(
-                random.uniform(-1, 1), 
+                0.0,
                 label=label + f" | bias" if label else None
             )
 
